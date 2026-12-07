@@ -21,13 +21,13 @@ scope.
 
 All patches except **Dark mode on tablets** are on by default; the dark mode patch is opt-in
 because it overrides Facebook's own light choice on a tablet. Pick it in Morphe Manager before
-patching. No patch has runtime settings. They target Facebook 585.0.0.47.54. The
+patching. No patch has runtime settings. They target Facebook 589.0.0.103.55. The
 approach is inspired by [Hushfacebook](https://github.com/SysAdminDoc/Hushfacebook)'s work;
 [NOTICE](NOTICE) credits the upstream projects.
 
 ### Which APK to use
 
-Use the Facebook 585.0.0.47.54 `.apkm` bundle labelled **Android 11+** on APKMirror (for example
+Use the Facebook 589.0.0.103.55 `.apkm` bundle labelled **Android 11+** on APKMirror (for example
 the arm64-v8a build). The Android 9+ bundle keeps almost all of Facebook's code in a compressed
 store that the patcher can't read, so every patch fails on it.
 
