@@ -47,7 +47,7 @@ changed or swapped after publication.
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.2.1](https://github.com/Just-a-lurker/facebook-morphe-patches/releases/tag/v1.2.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;13 patches total
+> **[v1.3.0-dev.1](https://github.com/Just-a-lurker/facebook-morphe-patches/releases/tag/v1.3.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;13 patches total
 <details open>
 <summary>📦 Facebook&nbsp;&nbsp;•&nbsp;&nbsp;13 patches</summary>
 <br>
@@ -56,7 +56,7 @@ changed or swapped after publication.
 
 **🎯 Supported versions:**
 
-| 585.0.0.47.54 |
+| 589.0.0.103.55 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |

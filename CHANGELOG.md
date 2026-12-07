@@ -1,3 +1,9 @@
+## [1.3.0-dev.1](https://github.com/Just-a-lurker/facebook-morphe-patches/compare/v1.2.1...v1.3.0-dev.1) (2026-12-07)
+
+### ✨ New Features
+
+* update patches for Facebook 589.0.0.103.55 ([9c44ba2](https://github.com/Just-a-lurker/facebook-morphe-patches/commit/9c44ba26d654077437555d54dbf9a6b946bf63cf))
+
 ## [1.2.1](https://github.com/Just-a-lurker/facebook-morphe-patches/compare/v1.2.0...v1.2.1) (2026-11-21)
 
 ### 🐛 Bug Fixes
