@@ -1,3 +1,9 @@
+## [1.3.1](https://github.com/Just-a-lurker/facebook-morphe-patches/compare/v1.3.0...v1.3.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* pin Android 11+ versionCodes and minSdk 30 for Facebook 589.0.0.103.55 ([7eeb137](https://github.com/Just-a-lurker/facebook-morphe-patches/commit/7eeb1372c91deafff3d052dd7d0567ff88b1c19f))
+
 ## [1.3.0](https://github.com/Just-a-lurker/facebook-morphe-patches/compare/v1.2.1...v1.3.0) (2026-12-08)
 
 ### ✨ New Features
