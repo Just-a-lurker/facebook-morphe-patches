@@ -47,9 +47,9 @@ changed or swapped after publication.
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.3.0-dev.1](https://github.com/Just-a-lurker/facebook-morphe-patches/releases/tag/v1.3.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;13 patches total
+> **[v1.3.0](https://github.com/Just-a-lurker/facebook-morphe-patches/releases/tag/v1.3.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;14 patches total
 <details open>
-<summary>📦 Facebook&nbsp;&nbsp;•&nbsp;&nbsp;13 patches</summary>
+<summary>📦 Facebook&nbsp;&nbsp;•&nbsp;&nbsp;14 patches</summary>
 <br>
 
 **Package name:** `com.facebook.katana`
@@ -66,6 +66,7 @@ changed or swapped after publication.
 | [Block background ad prefetch](#block-background-ad-prefetch) | Stops the background jobs that download ads and the ad-ranking model before you see them. |  |
 | [Dark mode on tablets](#dark-mode-on-tablets) | Turns Facebook's dark mode on for tablets, where its Settings page has no Dark mode row. Phones keep Facebook's own light or dark choice. Off by default: pick it in Morphe Manager before patching. By default a tablet is always dark; the Follow the system theme option makes it dark only while the system's dark theme is on. | • Follow the system theme |
 | [Disable Audience Network](#disable-audience-network) | Stops Facebook serving its ads inside other apps on your phone. |  |
+| [Fix internal links after re-signing](#fix-internal-links-after-re-signing) | Lets Facebook's family trust checks accept this re-signed app itself, fixing internal Bloks links such as saved Marketplace listings that silently fail to open. |  |
 | [Hide affiliate product links](#hide-affiliate-product-links) | Removes affiliate shopping cards from reels, feed posts and comments, Shop now cards on reels, and the shop banner on a profile opened from one. |  |
 | [Hide sponsored Marketplace listings](#hide-sponsored-marketplace-listings) | Removes ads and boosted listings from Marketplace's feed and search results. |  |
 | [Hide sponsored posts](#hide-sponsored-posts) | Removes sponsored and promoted posts from the news feed, including ads swapped in later. |  |

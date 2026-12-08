@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.3.0-dev.1",
+  "version": "1.3.0",
   "patches": [
     {
       "name": "Block Instant Games ads",
@@ -123,6 +123,33 @@
     {
       "name": "Disable Audience Network",
       "description": "Stops Facebook serving its ads inside other apps on your phone.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.facebook.katana",
+          "name": "Facebook",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#1877F2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "589.0.0.103.55",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Fix internal links after re-signing",
+      "description": "Lets Facebook's family trust checks accept this re-signed app itself, fixing internal Bloks links such as saved Marketplace listings that silently fail to open.",
       "default": true,
       "category": null,
       "compatiblePackages": [
