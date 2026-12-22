@@ -99,6 +99,18 @@ internal object ExtendedBreakQueryFingerprint : Fingerprint(
 internal const val EXTENDED_BREAK_QUERY = "InstreamExtendedBreakQuery"
 internal const val EXTENDED_BREAK_FETCH_LOG = "Kicking off extended breaks fetch"
 
+/**
+ * The live/was-live extended break's subscription, on the ad-break controller: it subscribes to
+ * `InstreamExtendedBreakLiveQuery` outside the ad-break server API.
+ */
+internal object ExtendedBreakLiveQueryFingerprint : Fingerprint(
+    returnType = "V",
+    strings = listOf(EXTENDED_BREAK_LIVE_QUERY, EXTENDED_BREAK_LIVE_LOG),
+)
+
+internal const val EXTENDED_BREAK_LIVE_QUERY = "InstreamExtendedBreakLiveQuery"
+internal const val EXTENDED_BREAK_LIVE_LOG = "Subscribed to extended breaks live query"
+
 /** The name of the state that looks up where the ad breaks of a reel go. */
 internal object UnresolvedAdStateFingerprint : Fingerprint(
     returnType = "Ljava/lang/String;",

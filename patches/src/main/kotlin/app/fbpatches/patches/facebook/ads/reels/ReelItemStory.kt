@@ -66,7 +66,7 @@ private fun isStoryGetter(method: Method) = method.parameterTypes.isEmpty() && m
     !AccessFlags.STATIC.isSet(method.accessFlags)
 
 /** Every superclass and interface of [type], the interfaces' own included. */
-private fun BytecodePatchContext.supertypesOf(type: String): Set<String> {
+internal fun BytecodePatchContext.supertypesOf(type: String): Set<String> {
     val found = linkedSetOf<String>()
     val pending = ArrayDeque(listOf(type))
     while (pending.isNotEmpty()) {
