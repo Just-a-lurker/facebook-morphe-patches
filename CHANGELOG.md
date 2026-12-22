@@ -1,3 +1,9 @@
+## [1.3.2-dev.1](https://github.com/Just-a-lurker/facebook-morphe-patches/compare/v1.3.1...v1.3.2-dev.1) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* block narrowed ad-break video futures and live extended break queries ([d75373d](https://github.com/Just-a-lurker/facebook-morphe-patches/commit/d75373d6e384397c95684a64defd150809d84639))
+
 ## [1.3.1](https://github.com/Just-a-lurker/facebook-morphe-patches/compare/v1.3.0...v1.3.1) (2026-12-08)
 
 ### 🐛 Bug Fixes
