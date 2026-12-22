@@ -130,18 +130,27 @@ internal fun BytecodePatchContext.holdAdBreakFetches() {
     val adBreakFetch = AdBreakFetchFingerprint.method.instructions()
 
     // The banner helper. All banner requests go through it.
-    val bannerFetch = adBreakFetch.futureCallBefore(BANNER_FETCH_LOG)
+    val bannerFetch = adBreakFetch.futureCallBefore(BANNER_FETCH_LOG, ::isListenableFuture)
     mutableClassDefBy(bannerFetch.definingClass).methods
         .filter { MethodUtil.methodSignaturesMatch(it, bannerFetch) }
         .singleOrPatchException("$PATCH: the banner query helper $bannerFetch, declared on its own class")
         .let(::returnFailedFuture)
 
     // The ad-break server API. Each of its methods that returns a future is an ad query.
-    val videoFetcher = adBreakFetch.futureCallBefore(VIDEO_FETCH_LOG).definingClass
-    mutableClassDefBy(videoFetcher).methods
-        .filter { it.returnType == LISTENABLE_FUTURE }
+    val videoFetcher = adBreakFetch.futureCallBefore(VIDEO_FETCH_LOG, ::isListenableFuture).definingClass
+    if (videoFetcher == bannerFetch.definingClass) {
+        throw PatchException("$PATCH: video ad fetcher before \"$VIDEO_FETCH_LOG\" resolved to banner helper $videoFetcher")
+    }
+    val videoQueries = mutableClassDefBy(videoFetcher).methods
+        .filter { isListenableFuture(it.returnType) }
         .also { check(it.isNotEmpty()) { "$videoFetcher has no method that returns a future" } }
-        .forEach(::returnFailedFuture)
+    for (query in videoQueries) {
+        if (query.returnType == LISTENABLE_FUTURE || query.returnType == SETTABLE_FUTURE) {
+            returnFailedFuture(query)
+        } else {
+            replaceLastSettableFutureExec(query)
+        }
+    }
 
     // The idle state runs its own video ad query on the GraphQL executor, which the whole app
     // shares. Thus only this one executor call changes. The helper call has the same size and
@@ -167,6 +176,68 @@ internal fun BytecodePatchContext.holdAdBreakFetches() {
         ),
         "invoke-static { }, ${failedFutureOn(extendedBreak.definingClass)}",
     )
+
+    // Live and was-live videos subscribe to extended breaks through a separate query.
+    holdExtendedBreakLiveQuery()
+}
+
+private fun BytecodePatchContext.isListenableFuture(type: String): Boolean =
+    type == LISTENABLE_FUTURE || type == SETTABLE_FUTURE ||
+        (type.startsWith("L") && LISTENABLE_FUTURE in supertypesOf(type))
+
+/**
+ * For ad-query methods whose return type is narrowed to a ListenableFuture subclass (e.g.
+ * `LX/02Oi;` in 589), replaces the last internal static GraphQL executor call returning
+ * `SettableFuture` with `failedAdFetch()`, preserving the narrowed return type.
+ */
+private fun BytecodePatchContext.replaceLastSettableFutureExec(method: MutableMethod) {
+    val instructions = method.instructions()
+    val execIndex = instructions.indices.lastOrNull { index ->
+        instructions[index].opcode == Opcode.INVOKE_STATIC &&
+            instructions[index].methodReference?.returnType == SETTABLE_FUTURE &&
+            instructions.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
+    } ?: throw PatchException(
+        "$PATCH: ${method.definingClass}->${method.name} returns ${method.returnType} " +
+            "but has no static SettableFuture executor call",
+    )
+    method.replaceInstruction(
+        execIndex,
+        "invoke-static { }, ${failedFutureOn(method.definingClass)}",
+    )
+}
+
+/**
+ * Blocks `InstreamExtendedBreakLiveQuery` by replacing its live-query subscription call after
+ * [EXTENDED_BREAK_LIVE_LOG] with a no-op diagnostic counter.
+ */
+private fun BytecodePatchContext.holdExtendedBreakLiveQuery() {
+    val method = ExtendedBreakLiveQueryFingerprint.methodOrNull
+    if (method == null) {
+        patchLog.warning("$PATCH: $EXTENDED_BREAK_LIVE_QUERY not found; live extended breaks are not blocked.")
+        return
+    }
+    val instructions = method.instructions()
+    val logIndex = instructions.indexOfFirst { it.string == EXTENDED_BREAK_LIVE_LOG }
+    check(logIndex >= 0) { "\"$EXTENDED_BREAK_LIVE_LOG\" is not in ${method.definingClass}->${method.name}" }
+
+    val subIndex = (logIndex + 1 until instructions.size).firstOrNull { index ->
+        val insn = instructions[index]
+        if (insn.opcode != Opcode.INVOKE_VIRTUAL && insn.opcode != Opcode.INVOKE_VIRTUAL_RANGE) return@firstOrNull false
+        val params = insn.methodReference?.parameterTypes ?: return@firstOrNull false
+        params.firstOrNull()?.toString() == "Lcom/facebook/auth/usersession/FbUserSession;" &&
+            params.lastOrNull()?.toString() == "Ljava/util/concurrent/Executor;"
+    } ?: throw PatchException(
+        "$PATCH: ${method.definingClass}->${method.name} makes no live-query subscription call after \"$EXTENDED_BREAK_LIVE_LOG\"",
+    )
+
+    val nextOp = instructions.getOrNull(subIndex + 1)?.opcode
+    if (nextOp == Opcode.MOVE_RESULT || nextOp == Opcode.MOVE_RESULT_WIDE || nextOp == Opcode.MOVE_RESULT_OBJECT) {
+        throw PatchException(
+            "$PATCH: the live-query subscription call at $subIndex in ${method.definingClass}->${method.name} has a move-result after it",
+        )
+    }
+
+    method.replaceInstruction(subIndex, "invoke-static { }, $HELD_AD_BREAK_FETCH")
 }
 
 /**
@@ -292,13 +363,16 @@ private fun BytecodePatchContext.returnFailedFuture(method: MutableMethod) =
  * call may declare either future type: 585's banner helper returns the SettableFuture it creates
  * (584's declared ListenableFuture), and the caller stores both into a ListenableFuture field.
  */
-internal fun List<Instruction>.futureCallBefore(log: String): MethodReference {
+internal fun List<Instruction>.futureCallBefore(
+    log: String,
+    isFuture: (String) -> Boolean = { it == LISTENABLE_FUTURE || it == SETTABLE_FUTURE },
+): MethodReference {
     val logIndex = indexOfFirst { it.string == log }
     check(logIndex >= 0) { "\"$log\" is not in the ad-break fetch" }
 
     return take(logIndex)
         .mapNotNull { it.methodReference }
-        .lastOrNull { it.returnType == LISTENABLE_FUTURE || it.returnType == SETTABLE_FUTURE }
+        .lastOrNull { isFuture(it.returnType) }
         ?: throw PatchException(
             "$PATCH: the ad-break fetch makes no call returning ListenableFuture or SettableFuture before \"$log\"",
         )
